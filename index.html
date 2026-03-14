@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>XP GRIND — Study Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Animated background grid -->
+  <div class="bg-grid"></div>
+  <div class="scanline"></div>
+
+  <div class="app-container">
+
+    <!-- ══════════════ HEADER ══════════════ -->
+    <header class="app-header">
+      <div class="header-top">
+        <div class="logo">
+          <span class="logo-icon">◈</span>
+          <span class="logo-text">XP<em>GRIND</em></span>
+        </div>
+        <div class="streak-badge" id="streakBadge" title="Daily Streak">
+          <span class="streak-icon">🔥</span>
+          <span id="streakCount">0</span>
+          <span class="streak-label">streak</span>
+        </div>
+      </div>
+
+      <!-- XP Display -->
+      <div class="xp-display">
+        <div class="xp-label">TOTAL XP</div>
+        <div class="xp-value" id="xpValue">0</div>
+        <div class="xp-bar-wrap">
+          <div class="xp-bar-track">
+            <div class="xp-bar-fill" id="xpBarFill"></div>
+          </div>
+          <div class="xp-level" id="xpLevel">LVL 1</div>
+        </div>
+        <div id="xpFloater" class="xp-floater"></div>
+      </div>
+    </header>
+
+    <!-- ══════════════ MAIN ══════════════ -->
+    <main class="app-main">
+
+      <!-- Mode Switch -->
+      <div class="mode-switch-wrap">
+        <div class="mode-switch" id="modeSwitch">
+          <button class="mode-btn active" id="btnStudy" data-mode="study">
+            <span class="mode-icon">📚</span>
+            <span>STUDY</span>
+            <span class="mode-rate">+1 XP / 3 min</span>
+          </button>
+          <button class="mode-btn" id="btnPlay" data-mode="play">
+            <span class="mode-icon">🎮</span>
+            <span>PLAY</span>
+            <span class="mode-rate">−1 XP / 1 min</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Timer Card -->
+      <div class="timer-card" id="timerCard">
+        <div class="timer-mode-label" id="timerModeLabel">STUDY MODE</div>
+        <div class="timer-display" id="timerDisplay">00:00:00</div>
+        <div class="timer-sub">
+          <span id="sessionXP" class="session-xp">Session: +0 XP</span>
+          <span id="nextXPTick" class="next-tick">Next XP in: 3:00</span>
+        </div>
+        <div class="timer-controls">
+          <button class="ctrl-btn start" id="btnStart">▶ START</button>
+          <button class="ctrl-btn pause" id="btnPause" disabled>⏸ PAUSE</button>
+          <button class="ctrl-btn reset" id="btnReset">↺ RESET</button>
+        </div>
+      </div>
+
+      <!-- No Gooning Checkbox -->
+      <div class="gooning-card" id="gooningCard">
+        <label class="gooning-label" id="gooningLabel">
+          <input type="checkbox" id="noGooningCheck" />
+          <span class="gooning-custom-check"></span>
+          <div class="gooning-text">
+            <span class="gooning-title">No Gooning Today</span>
+            <span class="gooning-reward">+20 XP bonus · resets at midnight</span>
+          </div>
+        </label>
+        <div class="gooning-done" id="gooningDone" style="display:none;">
+          ✔ Completed today — <strong>+20 XP</strong> earned!
+        </div>
+      </div>
+
+      <!-- Manual Play Log -->
+      <div class="manual-card">
+        <div class="manual-header">
+          <span class="manual-icon">⏱</span>
+          <span class="manual-title">Log Offline Play Time</span>
+        </div>
+        <p class="manual-desc">Been playing without the app open? Log it here to deduct XP honestly.</p>
+        <div class="manual-input-row">
+          <input type="number" id="manualMinutes" placeholder="Minutes played..." min="1" class="manual-input" />
+          <button class="manual-btn" id="btnManualLog">SUBTRACT XP</button>
+        </div>
+        <div id="manualFeedback" class="manual-feedback"></div>
+      </div>
+
+      <!-- Daily Summary -->
+      <div class="summary-row">
+        <div class="summary-card study-card">
+          <div class="summary-icon">📚</div>
+          <div class="summary-val" id="todayStudy">0</div>
+          <div class="summary-lbl">min studied today</div>
+        </div>
+        <div class="summary-card play-card">
+          <div class="summary-icon">🎮</div>
+          <div class="summary-val" id="todayPlay">0</div>
+          <div class="summary-lbl">min played today</div>
+        </div>
+        <div class="summary-card ratio-card">
+          <div class="summary-icon">⚡</div>
+          <div class="summary-val" id="todayRatio">—</div>
+          <div class="summary-lbl">study / play ratio</div>
+        </div>
+      </div>
+
+    </main>
+
+    <!-- ══════════════ CHART ══════════════ -->
+    <section class="chart-section">
+      <div class="chart-header">
+        <h2 class="chart-title">Weekly Activity</h2>
+        <div class="chart-legend">
+          <span class="legend-dot study-dot"></span> Study
+          <span class="legend-dot play-dot"></span> Play
+        </div>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="activityChart"></canvas>
+      </div>
+    </section>
+
+    <footer class="app-footer">
+      <span>XP GRIND — Stay consistent. Stack XP. 🚀</span>
+    </footer>
+
+  </div>
+
+  <!-- XP Gain sound (Web Audio API, no file needed) -->
+  <script src="script.js"></script>
+</body>
+</html>
